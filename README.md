@@ -1,6 +1,6 @@
 # Finora — Supabase-connected PWA
 
-Finora is a responsive personal-finance PWA. This build includes email/password authentication, email verification handling, password recovery, per-user Supabase persistence, and an admin dashboard that requests aggregate metrics only.
+Finora is a responsive personal-finance and life-planning PWA. This build includes email/password authentication, email verification handling, password recovery, per-user Supabase persistence, and an admin dashboard that requests aggregate metrics only.
 
 ## Deploy
 
@@ -12,7 +12,7 @@ Finora is a responsive personal-finance PWA. This build includes email/password 
 
 ## Database
 
-The `supabase/schema.sql` file creates the tables, indexes, profile trigger, row-level security policies and aggregate admin RPC. Run it in Supabase → SQL Editor. It is designed to be re-runnable for this project. If you previously ran an earlier copy of the schema, run this updated version again to apply the helper-function permission hardening.
+The `supabase/schema.sql` file creates the complete database for a fresh installation. For your existing installation, run `supabase/monthly_planner_migration.sql` in Supabase → SQL Editor before deploying this upgrade. The migration only adds the monthly planner tables, policies, indexes and ownership safeguards; it does not drop or rewrite existing records. The complete schema is designed to be re-runnable.
 
 Tables used by the app:
 - `profiles`
@@ -23,6 +23,8 @@ Tables used by the app:
 - `calendar_events`
 - `admin_roles`
 - `usage_events` (reserved for minimal feature telemetry)
+- `planner_items` (monthly expenses, tasks, deadlines, priorities and carry-forward)
+- `monthly_plan_settings` (optional monthly spending limit)
 
 Every financial record is scoped to the authenticated user's UUID. The browser never receives the service-role key. The app does not import the old demo/localStorage data into a user's account.
 
@@ -61,7 +63,7 @@ Open `http://localhost:8000`.
 - Old browser demo data is deliberately not migrated or copied into cloud accounts.
 - Password reset uses the redirect URL configured in Supabase Auth.
 - Currency selection changes display and the currency used for new records; this build does not perform exchange-rate conversion.
-- The current interface supports creating records and saving preferences. It does not yet include record editing/deletion, export, account deletion, company workspaces, push notifications or AI advice integration.
+- The monthly planning workspace supports planned expenses, actual payment checklists, task checklists, urgency levels, deadlines, editing, deletion and carrying unfinished items into the next month. Marking an expense as paid creates its actual expense transaction; reopening it removes that linked transaction. Transaction records can also be edited and deleted. The app calculates the expected remaining amount (recorded income minus planned expenses) separately from the current-month net cash movement (recorded income minus actual expenses). Totals only combine records in the selected primary currency; automatic foreign-exchange conversion is not included. Export, account deletion, company workspaces, push notifications and AI advice integration are not yet included.
 
 ## Verification still required before production
 
@@ -71,4 +73,6 @@ This ZIP can be syntax-checked locally, but it has not been authenticated agains
 3. Create one transaction, budget, savings goal, note and calendar event; refresh and verify they remain.
 4. Register a second account and confirm it cannot see the first account's data.
 5. Promote the admin account and confirm it sees aggregate counts only.
-6. Test mobile layout and PWA installation on the target devices.
+6. Run the updated `supabase/schema.sql` before using the monthly planner; then create a planned expense and a task, test urgency/deadlines, mark an expense paid, and confirm one linked transaction is created. Reopen it and confirm the linked transaction is removed.
+7. Test carrying an unfinished item into the next month, editing/deleting a planner item and editing/deleting a transaction.
+8. Test mobile layout and PWA installation on the target devices.
