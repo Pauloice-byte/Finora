@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f7f8f5">
+  <meta name="description" content="Finora — entende o teu dinheiro, organiza a tua vida e constrói o teu futuro.">
+  <title>Finora — O teu dinheiro, com clareza</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icons/finora.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <div class="demo-ribbon"><span class="demo-dot"></span> MODO DE DEMONSTRAÇÃO <span class="ribbon-separator">·</span> Dados fictícios para testes</div>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#overview" aria-label="Finora início">
+        <span class="brand-mark"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M7 25.5 15.1 8h5.2l8.7 17.5h-5.8l-2-4.3h-7.1l-1.9 4.3H7Zm9.1-8.2h3.4l-1.7-3.8-1.7 3.8Z" fill="currentColor"/><path d="M7 29h22" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+        <span class="brand-name">finora<span>.</span><small>FINANÇAS COM CLAREZA</small></span>
+      </a>
+      <div class="workspace-label">ESPAÇO PESSOAL</div>
+      <nav class="main-nav" aria-label="Navegação principal">
+        <button class="nav-item active" data-view="overview"><span class="nav-icon">◫</span><span>Visão geral</span></button>
+        <button class="nav-item" data-view="transactions"><span class="nav-icon">↕</span><span>Movimentos</span></button>
+        <button class="nav-item" data-view="budgets"><span class="nav-icon">▤</span><span>Orçamentos</span></button>
+        <button class="nav-item" data-view="goals"><span class="nav-icon">◎</span><span>Objectivos</span></button>
+        <button class="nav-item" data-view="calendar"><span class="nav-icon">▦</span><span>Calendário</span></button>
+        <button class="nav-item" data-view="notes"><span class="nav-icon">▧</span><span>Notas</span></button>
+      </nav>
+      <div class="workspace-label learn-label">MELHORA AS TUAS FINANÇAS</div>
+      <nav class="main-nav">
+        <button class="nav-item" data-view="insights"><span class="nav-icon">⌁</span><span>Análises</span><span class="nav-pill">NOVO</span></button>
+        <button class="nav-item" data-view="learn"><span class="nav-icon">✳</span><span>Aprender</span></button>
+        <button class="nav-item" data-view="admin"><span class="nav-icon">▣</span><span>Administração (demo)</span><span class="nav-pill">TESTE</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card"><div class="help-icon">✦</div><strong>Pequenos passos.</strong><p>Boas decisões financeiras começam com clareza.</p><button data-view="learn" class="text-action">Explorar dicas <span>→</span></button></div>
+        <button class="profile-switch" id="profileButton"><span class="avatar">AM</span><span class="profile-meta"><strong>Alex Manuel</strong><small>Conta de demonstração</small></span><span class="more-dots">···</span></button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Abrir menu">☰</button>
+        <div class="breadcrumb"><span>O meu espaço</span><span class="crumb-slash">/</span><strong id="pageCrumb">Visão geral</strong></div>
+        <div class="top-actions">
+          <div class="date-chip"><span>◷</span><span id="todayLabel">Hoje</span></div>
+          <button class="icon-button" id="themeToggle" title="Alternar tema" aria-label="Alternar tema">◐</button>
+          <button class="icon-button notification-button" id="notificationButton" title="Notificações" aria-label="Notificações">♧<i></i></button>
+          <button class="top-avatar" id="topProfile">AM</button>
+        </div>
+      </header>
+
+      <section class="page-view active" id="view-overview">
+        <div class="page-heading">
+          <div><p class="eyebrow" id="greeting">QUINTA-FEIRA, 25 DE DEZEMBRO</p><h1>O teu dinheiro,<br class="mobile-break"> em perspectiva.</h1><p class="page-subtitle">Uma visão simples de onde estás e para onde podes ir.</p></div>
+          <button class="primary-button" id="addTransactionTop"><span>＋</span> Novo movimento</button>
+        </div>
+        <div class="summary-grid">
+          <article class="summary-card balance-card"><div class="card-topline"><span class="card-label">Saldo disponível</span><span class="card-symbol balance-symbol">↗</span></div><div class="metric-value" id="balanceValue">AOA 284.500</div><div class="metric-foot"><span class="status-dot green"></span><span>O que tens disponível neste momento</span></div><div class="balance-decoration"></div></article>
+          <article class="summary-card"><div class="card-topline"><span class="card-label">Entradas este mês</span><span class="card-symbol income-symbol">↓</span></div><div class="metric-value" id="incomeValue">AOA 420.000</div><div class="metric-foot"><span class="trend positive">+8,2%</span><span>vs. mês anterior</span></div></article>
+          <article class="summary-card"><div class="card-topline"><span class="card-label">Saídas este mês</span><span class="card-symbol expense-symbol">↑</span></div><div class="metric-value" id="expenseValue">AOA 135.500</div><div class="metric-foot"><span class="trend positive">−4,6%</span><span>vs. mês anterior</span></div></article>
+          <article class="summary-card"><div class="card-topline"><span class="card-label">Poupança do mês</span><span class="card-symbol savings-symbol">◎</span></div><div class="metric-value" id="savingsValue">67,7%</div><div class="metric-foot"><span class="trend neutral">Muito bem</span><span>da entrada mensal</span></div></article>
+        </div>
+        <div class="dashboard-grid">
+          <section class="panel spending-panel"><div class="panel-heading"><div><h2>Movimento do dinheiro</h2><p>Como as tuas entradas e saídas evoluíram.</p></div><select id="chartPeriod" class="select-small" aria-label="Período do gráfico"><option value="6">Últimos 6 meses</option><option value="3">Últimos 3 meses</option></select></div><div class="chart-legend"><span><i class="legend-income"></i> Entradas</span><span><i class="legend-expense"></i> Saídas</span></div><div class="chart-wrap"><canvas id="cashflowChart" aria-label="Gráfico de entradas e saídas" role="img"></canvas></div></section>
+          <section class="panel budget-panel"><div class="panel-heading"><div><h2>Os teus limites</h2><p>Quanto já utilizaste do teu orçamento.</p></div><button class="quiet-link" data-view="budgets">Ver todos →</button></div><div id="budgetPreview" class="budget-list"></div></section>
+          <section class="panel transactions-panel"><div class="panel-heading"><div><h2>Movimentos recentes</h2><p>As últimas alterações ao teu saldo.</p></div><button class="quiet-link" data-view="transactions">Ver todos →</button></div><div id="recentTransactions" class="transaction-list"></div></section>
+          <section class="panel insight-panel"><div class="insight-heading"><span class="insight-spark">✳</span><span>UM OLHAR SOBRE AS TUAS FINANÇAS</span></div><h2>Estás a construir um bom hábito.</h2><p id="insightText">Este mês, reservaste uma parte significativa do que recebeste. Manter esta consistência pode ajudar-te a alcançar os teus objectivos com mais tranquilidade.</p><div class="insight-bottom"><span class="insight-tag">DICA FINORA</span><button class="quiet-link" data-view="insights">Ver análise completa →</button></div></section>
+        </div>
+        <div class="bottom-note"><span>✦</span> Os números apresentados são demonstrativos. Adiciona os teus movimentos para acompanhar a tua própria evolução.</div>
+      </section>
+
+      <section class="page-view" id="view-transactions"><div class="page-heading"><div><p class="eyebrow">O TEU DINHEIRO EM MOVIMENTO</p><h1>Movimentos</h1><p class="page-subtitle">Regista o que entra e o que sai. O resto fica mais claro.</p></div><button class="primary-button" id="addTransactionPage">＋ Novo movimento</button></div><div class="filter-row"><div class="segmented" id="transactionFilters"><button class="selected" data-filter="all">Todos</button><button data-filter="income">Entradas</button><button data-filter="expense">Saídas</button></div><input class="search-input" id="transactionSearch" placeholder="Pesquisar movimentos…" aria-label="Pesquisar movimentos"></div><section class="panel table-panel"><div class="table-scroll"><table class="data-table"><thead><tr><th>DESCRIÇÃO</th><th>CATEGORIA</th><th>DATA</th><th>TIPO</th><th class="align-right">VALOR</th></tr></thead><tbody id="transactionTable"></tbody></table></div><div class="empty-state hidden" id="transactionEmpty">Não encontrámos movimentos com estes critérios.</div></section></section>
+
+      <section class="page-view" id="view-budgets"><div class="page-heading"><div><p class="eyebrow">PLANEIA ANTES DE GASTAR</p><h1>Orçamentos</h1><p class="page-subtitle">Define limites realistas para aquilo que é importante.</p></div><button class="primary-button" id="addBudgetButton">＋ Novo orçamento</button></div><div class="budget-intro panel"><div><span class="card-label">Orçamento total deste mês</span><h2 id="budgetTotal">AOA 190.000</h2><p id="budgetRemaining">Ainda tens AOA 54.500 dentro dos teus limites.</p></div><div class="budget-ring" id="budgetRing"><span id="budgetRingText">71%</span></div></div><div class="budget-cards" id="allBudgets"></div></section>
+
+      <section class="page-view" id="view-goals"><div class="page-heading"><div><p class="eyebrow">O FUTURO CONSTRÓI-SE AOS POUCOS</p><h1>Os teus objectivos</h1><p class="page-subtitle">Dá um destino ao dinheiro que estás a guardar.</p></div><button class="primary-button" id="addGoalButton">＋ Novo objectivo</button></div><div class="goal-grid" id="goalGrid"></div></section>
+
+      <section class="page-view" id="view-calendar"><div class="page-heading"><div><p class="eyebrow">ORGANIZA O TEU TEMPO</p><h1>Calendário</h1><p class="page-subtitle">Lembra-te do que importa, antes que o dia passe.</p></div><button class="primary-button" id="addEventButton">＋ Novo evento</button></div><section class="panel calendar-panel"><div class="calendar-toolbar"><button class="icon-button" id="prevMonth">‹</button><h2 id="calendarMonth">Dezembro 2026</h2><button class="icon-button" id="nextMonth">›</button></div><div class="calendar-grid" id="calendarGrid"></div></section></section>
+
+      <section class="page-view" id="view-notes"><div class="page-heading"><div><p class="eyebrow">IDEIAS, PLANOS E LEMBRETES</p><h1>Notas</h1><p class="page-subtitle">Um lugar simples para não perderes o fio às tuas ideias.</p></div><button class="primary-button" id="addNoteButton">＋ Nova nota</button></div><div class="notes-grid" id="notesGrid"></div></section>
+
+      <section class="page-view" id="view-insights"><div class="page-heading"><div><p class="eyebrow">MAIS CLAREZA, MELHORES DECISÕES</p><h1>As tuas análises</h1><p class="page-subtitle">Percebe os teus hábitos sem complicar os números.</p></div><button class="secondary-button" data-view="settings">Preferências de dicas</button></div><div class="insight-summary-grid" id="insightSummary"></div><div class="insights-content"><section class="panel"><div class="panel-heading"><div><h2>Para onde vai o teu dinheiro?</h2><p>Distribuição demonstrativa por categoria.</p></div></div><div class="category-breakdown" id="categoryBreakdown"></div></section><section class="panel"><div class="panel-heading"><div><h2>Uma sugestão para ti</h2><p>Orientação educativa baseada em regras simples.</p></div></div><div id="adviceCards"></div></section></div><p class="disclaimer">As sugestões da Finora são educativas e não substituem aconselhamento financeiro, fiscal ou de investimento personalizado.</p></section>
+
+      <section class="page-view" id="view-learn"><div class="page-heading"><div><p class="eyebrow">APRENDE UM POUCO, TODOS OS DIAS</p><h1>Literacia financeira</h1><p class="page-subtitle">Não precisas de perceber de finanças para começares a cuidar do teu dinheiro.</p></div></div><div class="featured-lesson"><div><span class="lesson-kicker">CONCEITO EM DESTAQUE · 3 MIN</span><h2>O que é, afinal,<br>um fundo de emergência?</h2><p>Uma reserva para os imprevistos da vida, sem precisares de recorrer a dívidas.</p><button class="light-button" id="readFeatured">Aprender agora <span>→</span></button></div><div class="lesson-art"><div class="art-circle circle-one"></div><div class="art-circle circle-two"></div><div class="art-card"><span>RESERVA</span><strong>+ segurança</strong><i>✳</i></div></div></div><div class="section-heading"><div><h2>Pequenas lições, grandes diferenças</h2><p>Conceitos úteis explicados em linguagem simples.</p></div></div><div class="lesson-grid" id="lessonGrid"></div></section>
+
+      <section class="page-view" id="view-settings"><div class="page-heading"><div><p class="eyebrow">A FINORA AO TEU RITMO</p><h1>Preferências</h1><p class="page-subtitle">Escolhe como queres acompanhar o teu dinheiro.</p></div></div><div class="settings-layout"><section class="panel settings-panel"><h2>As tuas preferências</h2><div class="setting-row"><div><strong>Idioma</strong><p>Escolhe o idioma da aplicação.</p></div><select id="languageSetting" class="select-small"><option value="pt">Português</option><option value="en">English (em preparação)</option></select></div><div class="setting-row"><div><strong>Moeda principal</strong><p>Usada para apresentar os teus totais.</p></div><select id="currencySetting" class="select-small"><option value="AOA">Kwanza (AOA)</option><option value="USD">Dólar (USD)</option><option value="EUR">Euro (EUR)</option></select></div><div class="setting-row"><div><strong>Frequência das dicas</strong><p>Podes alterar ou desligar quando quiseres.</p></div><select id="adviceFrequency" class="select-small"><option value="daily">Diariamente</option><option value="weekly" selected>Semanalmente</option><option value="monthly">Mensalmente</option><option value="quarterly">Trimestralmente</option><option value="off">Desligadas</option></select></div><div class="setting-row"><div><strong>Modo de apresentação</strong><p>Escolhe a aparência que preferes.</p></div><select id="themeSetting" class="select-small"><option value="light">Claro</option><option value="dark">Escuro</option></select></div><div class="setting-row"><div><strong>Privacidade</strong><p>Os teus dados financeiros são pessoais.</p></div><span class="secure-label">● Protegidos</span></div><button class="primary-button settings-save" id="saveSettings">Guardar preferências</button></section><section class="panel settings-panel"><h2>A tua conta</h2><div class="account-card"><span class="avatar large-avatar">AM</span><div><strong>Alex Manuel</strong><p>alex.demo@finora.test</p><span class="demo-account-label">Conta demonstrativa</span></div></div><p class="settings-help">A autenticação real será activada quando ligares o teu projecto Supabase. Não uses dados financeiros reais neste modo de demonstração.</p><button class="secondary-button" id="resetDemo">Repor dados de demonstração</button></section></div></section>
+
+      <section class="page-view" id="view-admin"><div class="page-heading"><div><p class="eyebrow">ÁREA RESTRITA</p><h1>Painel de administração</h1><p class="page-subtitle">Indicadores de utilização, sem acesso às finanças pessoais dos utilizadores.</p></div><span class="admin-label">ADMIN</span></div><div class="admin-warning">Os indicadores abaixo são dados sintéticos de demonstração. O painel real só será activado para uma conta com permissões administrativas verificadas no servidor.</div><div class="summary-grid admin-stats"><article class="summary-card"><span class="card-label">Contas registadas</span><div class="metric-value">30</div><div class="metric-foot">Cenário de teste</div></article><article class="summary-card"><span class="card-label">Utilizadores activos</span><div class="metric-value">24</div><div class="metric-foot">Últimos 30 dias</div></article><article class="summary-card"><span class="card-label">Movimentos criados</span><div class="metric-value">460</div><div class="metric-foot">Contagem agregada</div></article><article class="summary-card"><span class="card-label">Objectivos criados</span><div class="metric-value">18</div><div class="metric-foot">Contagem agregada</div></article></div><section class="panel admin-panel"><h2>Utilização por funcionalidade</h2><div class="admin-bars"><div><span>Movimentos</span><i><b style="width:88%"></b></i><strong>88%</strong></div><div><span>Orçamentos</span><i><b style="width:72%"></b></i><strong>72%</strong></div><div><span>Objectivos</span><i><b style="width:56%"></b></i><strong>56%</strong></div><div><span>Literacia financeira</span><i><b style="width:41%"></b></i><strong>41%</strong></div></div><p class="privacy-footnote">Não são apresentados nomes, emails, salários, saldos, despesas, notas ou outros dados financeiros individuais.</p></section></section>
+
+      <footer class="app-footer"><span>© 2026 Finora</span><span>Feita para decisões mais claras.</span><button data-view="settings">Preferências</button></footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-header"><div><p class="eyebrow" id="modalEyebrow">FINORA</p><h2 id="modalTitle">Novo movimento</h2></div><button class="icon-button modal-close" id="closeModal" aria-label="Fechar">×</button></div><form id="modalForm"><div id="modalFields"></div><div class="form-error" id="formError" role="alert"></div><div class="modal-actions"><button type="button" class="secondary-button" id="cancelModal">Cancelar</button><button type="submit" class="primary-button" id="submitModal">Guardar movimento</button></div></form></section></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script type="module" src="assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "Finora — Finanças com clareza",
+  "short_name": "Finora",
+  "description": "Organiza o teu dinheiro e constrói o teu futuro.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f8f5",
+  "theme_color": "#f7f8f5",
+  "icons": [
+    {"src":"assets/icons/finora.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
