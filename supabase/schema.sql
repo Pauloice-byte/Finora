@@ -127,6 +127,9 @@ as $$
   );
 $$;
 
+revoke all on function public.is_finora_admin() from public;
+grant execute on function public.is_finora_admin() to authenticated;
+
 alter table public.profiles enable row level security;
 alter table public.transactions enable row level security;
 alter table public.budgets enable row level security;

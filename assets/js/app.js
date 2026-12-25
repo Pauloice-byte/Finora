@@ -1,37 +1,11 @@
-import { SUPABASE_URL, SUPABASE_ANON_KEY, DEMO_MODE } from './config.js';
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 
 const money = (value, currency = state.settings.currency) => new Intl.NumberFormat('pt-PT', { style: 'currency', currency, maximumFractionDigits: 0 }).format(Number(value || 0));
 const today = new Date();
-const iso = (date) => new Date(date).toISOString().slice(0, 10);
+const iso = (date) => { const d=new Date(date); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 const monthNames = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const categories = { salary:{label:'Salário',icon:'💼'}, food:{label:'Alimentação',icon:'🥑'}, transport:{label:'Transporte',icon:'🚕'}, home:{label:'Casa',icon:'⌂'}, health:{label:'Saúde',icon:'✚'}, leisure:{label:'Lazer',icon:'☼'}, shopping:{label:'Compras',icon:'◇'}, education:{label:'Educação',icon:'▤'}, other:{label:'Outros',icon:'·'}, freelance:{label:'Trabalho extra',icon:'✳'} };
 
-const seed = () => ({
-  transactions:[
-    {id:'t1',title:'Salário mensal',category:'salary',type:'income',amount:350000,date:iso(new Date(today.getFullYear(),today.getMonth(),2))},
-    {id:'t2',title:'Projecto freelance',category:'freelance',type:'income',amount:70000,date:iso(new Date(today.getFullYear(),today.getMonth(),8))},
-    {id:'t3',title:'Compras do supermercado',category:'food',type:'expense',amount:28500,date:iso(new Date(today.getFullYear(),today.getMonth(),10))},
-    {id:'t4',title:'Transporte',category:'transport',type:'expense',amount:18000,date:iso(new Date(today.getFullYear(),today.getMonth(),12))},
-    {id:'t5',title:'Internet e telefone',category:'other',type:'expense',amount:12500,date:iso(new Date(today.getFullYear(),today.getMonth(),15))},
-    {id:'t6',title:'Renda de casa',category:'home',type:'expense',amount:55000,date:iso(new Date(today.getFullYear(),today.getMonth(),17))},
-    {id:'t7',title:'Consulta médica',category:'health',type:'expense',amount:9000,date:iso(new Date(today.getFullYear(),today.getMonth(),19))},
-    {id:'t8',title:'Aula de inglês',category:'education',type:'expense',amount:12500,date:iso(new Date(today.getFullYear(),today.getMonth(),21))}
-  ],
-  budgets:[
-    {id:'b1',category:'food',limit:55000,spent:28500},{id:'b2',category:'transport',limit:30000,spent:18000},{id:'b3',category:'home',limit:65000,spent:55000},{id:'b4',category:'leisure',limit:20000,spent:6500},{id:'b5',category:'other',limit:20000,spent:12500}
-  ],
-  goals:[
-    {id:'g1',title:'Fundo de emergência',target:500000,saved:185000,due:'2027-06-30',icon:'🛟'},
-    {id:'g2',title:'Comprar um computador',target:350000,saved:210000,due:'2027-04-30',icon:'💻'},
-    {id:'g3',title:'Uma viagem especial',target:250000,saved:65000,due:'2027-12-15',icon:'✈️'}
-  ],
-  notes:[
-    {id:'n1',title:'Ideias para poupar',body:'Comparar os preços antes de comprar. Preparar as refeições em casa durante a semana. Rever as subscrições que já não utilizo.',date:iso(new Date(today.getFullYear(),today.getMonth(),5))},
-    {id:'n2',title:'Objectivos para 2027',body:'Reforçar o fundo de emergência e começar a poupar para um curso de especialização.',date:iso(new Date(today.getFullYear(),today.getMonth(),11))}
-  ],
-  events:[{id:'e1',title:'Pagamento da renda',date:iso(new Date(today.getFullYear(),today.getMonth(),28)),time:'09:00'}],
-  settings:{currency:'AOA',frequency:'weekly',theme:'light',language:'pt'}
-});
 let state = loadState();
 let supabase = null;
 let currentUser = null;
@@ -40,13 +14,46 @@ let activeFilter = 'all';
 let calendarDate = new Date(today.getFullYear(),today.getMonth(),1);
 let modalKind = null;
 
-function loadState(){ try { const saved=localStorage.getItem('finora-demo-state'); return saved ? {...seed(),...JSON.parse(saved)} : seed(); } catch { return seed(); } }
-function saveState(){ localStorage.setItem('finora-demo-state',JSON.stringify(state)); }
+function loadState(){ return {transactions:[],budgets:[],goals:[],notes:[],events:[],settings:{currency:'AOA',frequency:'weekly',theme:localStorage.getItem('finora-theme')||'light',language:'pt'}}; }
+async function saveState(){ if(!currentUser || !supabase) return; await persistState(); }
+async function persistState(){
+ const uid=currentUser.id, currency=state.settings.currency||'AOA';
+ const jobs=[];
+ jobs.push(supabase.from('profiles').update({preferred_currency:currency,preferred_language:state.settings.language||'pt',advice_frequency:state.settings.frequency||'weekly',updated_at:new Date().toISOString()}).eq('id',uid));
+ const tables=[
+  ['transactions',state.transactions.map(t=>({id:t.id,user_id:uid,title:t.title,category:t.category,transaction_type:t.type,amount:t.amount,currency:t.currency||currency,transaction_date:t.date,notes:t.notes||null}))],
+  ['budgets',state.budgets.map(b=>({id:b.id,user_id:uid,category:b.category,monthly_limit:b.limit,currency:b.currency||currency,month_start:b.monthStart||iso(new Date(today.getFullYear(),today.getMonth(),1))}))],
+  ['savings_goals',state.goals.map(g=>({id:g.id,user_id:uid,title:g.title,target_amount:g.target,current_amount:g.saved,currency:g.currency||currency,target_date:g.due||null}))],
+  ['notes',state.notes.map(n=>({id:n.id,user_id:uid,title:n.title,body:n.body}))],
+  ['calendar_events',state.events.map(e=>({id:e.id,user_id:uid,title:e.title,event_date:e.date,event_time:e.time||null,details:e.details||null}))]
+ ];
+ for(const [table,rows] of tables) if(rows.length) jobs.push(supabase.from(table).upsert(rows,{onConflict:'id'}));
+ const results=await Promise.all(jobs);const failure=results.find(r=>r.error);if(failure)throw failure.error;
+}
+async function loadCloudState(){
+ const uid=currentUser.id;
+ const names=['profiles','transactions','budgets','savings_goals','notes','calendar_events'];
+ const results=await Promise.all(names.map(name=>{let q=supabase.from(name).select('*').eq(name==='profiles'?'id':'user_id',uid);if(name==='budgets')q=q.eq('month_start',iso(new Date(today.getFullYear(),today.getMonth(),1)));return q;}));
+ const failure=results.find(r=>r.error);if(failure)throw failure.error;
+ const [profiles,tx,bu,go,no,ev]=results.map(r=>r.data||[]);
+ const profile=profiles[0]||{};
+ state={settings:{currency:profile.preferred_currency||'AOA',language:profile.preferred_language||'pt',frequency:profile.advice_frequency||'weekly',theme:localStorage.getItem('finora-theme')||'light'},
+  transactions:tx.map(x=>({id:x.id,title:x.title,category:x.category,type:x.transaction_type,amount:Number(x.amount),date:x.transaction_date,currency:x.currency,notes:x.notes||''})),
+  budgets:bu.map(x=>({id:x.id,category:x.category,limit:Number(x.monthly_limit),spent:0,currency:x.currency,monthStart:x.month_start})),
+  goals:go.map(x=>({id:x.id,title:x.title,target:Number(x.target_amount),saved:Number(x.current_amount),due:x.target_date||iso(today),icon:'◎',currency:x.currency})),
+  notes:no.map(x=>({id:x.id,title:x.title,body:x.body,date:(x.updated_at||x.created_at||today.toISOString()).slice(0,10)})),
+  events:ev.map(x=>({id:x.id,title:x.title,date:x.event_date,time:x.event_time||''}))};
+ state.budgets.forEach(b=>{const month=b.monthStart.slice(0,7);b.spent=state.transactions.filter(t=>t.type==='expense'&&t.category===b.category&&t.date.slice(0,7)===month).reduce((sum,t)=>sum+t.amount,0);});
+ document.getElementById('currencySetting').value=state.settings.currency;
+ document.getElementById('adviceFrequency').value=state.settings.frequency;
+ document.getElementById('languageSetting').value=state.settings.language;
+ applyTheme(state.settings.theme);render();
+}
 function totals(){ const income=state.transactions.filter(t=>t.type==='income').reduce((s,t)=>s+Number(t.amount),0); const expense=state.transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+Number(t.amount),0); return {income,expense,balance:income-expense,savings:income?Math.max(0,(income-expense)/income*100):0}; }
 function esc(value=''){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function dateLabel(date){return new Intl.DateTimeFormat('pt-PT',{day:'2-digit',month:'short'}).format(new Date(date+'T12:00:00'));}
 function toast(message){const el=document.getElementById('toast');el.textContent=message;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2600);}
-function render(){renderHeader();renderOverview();renderTransactions();renderBudgets();renderGoals();renderCalendar();renderNotes();renderInsights();renderLessons();}
+function render(){if(!currentUser)return;renderHeader();renderOverview();renderTransactions();renderBudgets();renderGoals();renderCalendar();renderNotes();renderInsights();renderLessons();}
 function renderHeader(){document.getElementById('todayLabel').textContent=new Intl.DateTimeFormat('pt-PT',{day:'numeric',month:'short'}).format(today);document.getElementById('greeting').textContent=new Intl.DateTimeFormat('pt-PT',{weekday:'long',day:'numeric',month:'long'}).format(today).toLocaleUpperCase('pt-PT');}
 function renderOverview(){const t=totals();document.getElementById('balanceValue').textContent=money(t.balance);document.getElementById('incomeValue').textContent=money(t.income);document.getElementById('expenseValue').textContent=money(t.expense);document.getElementById('savingsValue').textContent=t.savings.toLocaleString('pt-PT',{maximumFractionDigits:1})+'%';
   document.getElementById('budgetPreview').innerHTML=state.budgets.slice(0,4).map(b=>{const c=categories[b.category]||categories.other,p=Math.min(100,b.spent/b.limit*100);return `<div><div class="budget-line-top"><span class="budget-name"><i class="budget-emoji">${c.icon}</i>${c.label}</span><span class="budget-numbers">${money(b.spent)} / ${money(b.limit)}</span></div><div class="progress-track"><div class="progress-fill ${p>85?'warning':''}" style="width:${p}%"></div></div><div class="budget-foot">${Math.max(0,100-p).toFixed(0)}% disponível</div></div>`}).join('');
@@ -65,14 +72,136 @@ function renderLessons(){document.getElementById('lessonGrid').innerHTML=lessons
 function navigate(view){document.querySelectorAll('.page-view').forEach(p=>p.classList.toggle('active',p.id===`view-${view}`));document.querySelectorAll('.nav-item[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));const active=document.querySelector(`.nav-item[data-view="${view}"]`);document.getElementById('pageCrumb').textContent=active?.innerText.trim()||({settings:'Preferências',admin:'Administração'}[view]||'Finora');document.getElementById('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});}
 function openModal(kind){modalKind=kind;const fields=document.getElementById('modalFields'),title=document.getElementById('modalTitle'),eyebrow=document.getElementById('modalEyebrow'),submit=document.getElementById('submitModal');document.getElementById('formError').textContent='';const categoryOptions=Object.entries(categories).map(([k,c])=>`<option value="${k}">${c.label}</option>`).join('');let html='';if(kind==='transaction'){title.textContent='Novo movimento';eyebrow.textContent='REGISTA UMA ENTRADA OU SAÍDA';submit.textContent='Guardar movimento';html=`<div class="form-grid"><div class="form-field"><label for="txType">Tipo</label><select id="txType"><option value="expense">Saída · Gastei dinheiro</option><option value="income">Entrada · Recebi dinheiro</option></select></div><div class="form-field"><label for="txAmount">Valor</label><input id="txAmount" type="number" min="1" step="1" placeholder="Ex.: 15000" required></div><div class="form-field full"><label for="txTitle">Descrição</label><input id="txTitle" maxlength="90" placeholder="Ex.: Compras do mês" required></div><div class="form-field"><label for="txCategory">Categoria</label><select id="txCategory">${categoryOptions}</select></div><div class="form-field"><label for="txDate">Data</label><input id="txDate" type="date" value="${iso(today)}" required></div></div>`;}else if(kind==='budget'){title.textContent='Novo orçamento';eyebrow.textContent='DEFINE UM LIMITE';submit.textContent='Criar orçamento';html=`<div class="form-field"><label for="budgetCategory">Categoria</label><select id="budgetCategory">${categoryOptions}</select></div><div class="form-field"><label for="budgetLimit">Limite mensal (AOA)</label><input id="budgetLimit" type="number" min="1" placeholder="Ex.: 40000" required></div>`;}else if(kind==='goal'){title.textContent='Novo objectivo';eyebrow.textContent='POUPAR COM UM PROPÓSITO';submit.textContent='Criar objectivo';html=`<div class="form-field"><label for="goalTitle">Nome do objectivo</label><input id="goalTitle" maxlength="70" placeholder="Ex.: Fundo de emergência" required></div><div class="form-grid"><div class="form-field"><label for="goalTarget">Valor pretendido (AOA)</label><input id="goalTarget" type="number" min="1" required></div><div class="form-field"><label for="goalSaved">Já poupaste (AOA)</label><input id="goalSaved" type="number" min="0" value="0"></div><div class="form-field full"><label for="goalDate">Data desejada</label><input id="goalDate" type="date" required></div></div>`;}else if(kind==='note'){title.textContent='Nova nota';eyebrow.textContent='GUARDA UMA IDEIA';submit.textContent='Guardar nota';html=`<div class="form-field"><label for="noteTitle">Título</label><input id="noteTitle" maxlength="80" required></div><div class="form-field"><label for="noteBody">A tua nota</label><textarea id="noteBody" maxlength="2000" required></textarea></div>`;}else if(kind==='event'){title.textContent='Novo evento';eyebrow.textContent='MARCA O QUE IMPORTA';submit.textContent='Guardar evento';html=`<div class="form-field"><label for="eventTitle">Nome do evento</label><input id="eventTitle" maxlength="80" required></div><div class="form-grid"><div class="form-field"><label for="eventDate">Data</label><input id="eventDate" type="date" value="${iso(today)}" required></div><div class="form-field"><label for="eventTime">Hora</label><input id="eventTime" type="time" value="09:00"></div></div>`;}fields.innerHTML=html;document.getElementById('modalBackdrop').classList.add('open');document.getElementById('modalBackdrop').setAttribute('aria-hidden','false');setTimeout(()=>fields.querySelector('input')?.focus(),50);}
 function closeModal(){document.getElementById('modalBackdrop').classList.remove('open');document.getElementById('modalBackdrop').setAttribute('aria-hidden','true');modalKind=null;}
-function submitModal(e){e.preventDefault();try{if(modalKind==='transaction'){const amount=Number(document.getElementById('txAmount').value);if(!Number.isFinite(amount)||amount<=0)throw Error('Introduz um valor superior a zero.');const t={id:crypto.randomUUID(),type:document.getElementById('txType').value,amount,title:document.getElementById('txTitle').value.trim(),category:document.getElementById('txCategory').value,date:document.getElementById('txDate').value};if(!t.title||!t.date)throw Error('Preenche a descrição e a data.');state.transactions.push(t);if(t.type==='expense'){const b=state.budgets.find(x=>x.category===t.category);if(b)b.spent+=amount;}}
-  if(modalKind==='budget'){const category=document.getElementById('budgetCategory').value,limit=Number(document.getElementById('budgetLimit').value);if(limit<=0)throw Error('Introduz um limite válido.');if(state.budgets.some(b=>b.category===category))throw Error('Já existe um orçamento para esta categoria.');state.budgets.push({id:crypto.randomUUID(),category,limit,spent:0});}
+async function submitModal(e){e.preventDefault();try{if(modalKind==='transaction'){const amount=Number(document.getElementById('txAmount').value);if(!Number.isFinite(amount)||amount<=0)throw Error('Introduz um valor superior a zero.');const t={id:crypto.randomUUID(),type:document.getElementById('txType').value,amount,title:document.getElementById('txTitle').value.trim(),category:document.getElementById('txCategory').value,date:document.getElementById('txDate').value};if(!t.title||!t.date)throw Error('Preenche a descrição e a data.');state.transactions.push(t);if(t.type==='expense'){const month=iso(new Date(today.getFullYear(),today.getMonth(),1));const b=state.budgets.find(x=>x.category===t.category&&x.monthStart===month);if(b)b.spent+=amount;}}
+  if(modalKind==='budget'){const category=document.getElementById('budgetCategory').value,limit=Number(document.getElementById('budgetLimit').value);if(limit<=0)throw Error('Introduz um limite válido.');if(state.budgets.some(b=>b.category===category&&b.monthStart===iso(new Date(today.getFullYear(),today.getMonth(),1))))throw Error('Já existe um orçamento para esta categoria neste mês.');state.budgets.push({id:crypto.randomUUID(),category,limit,spent:0,monthStart:iso(new Date(today.getFullYear(),today.getMonth(),1))});}
   if(modalKind==='goal'){const target=Number(document.getElementById('goalTarget').value),saved=Number(document.getElementById('goalSaved').value||0),title=document.getElementById('goalTitle').value.trim();if(target<=0||saved<0||saved>target)throw Error('Confirma os valores do objectivo.');state.goals.push({id:crypto.randomUUID(),title,target,saved,due:document.getElementById('goalDate').value,icon:'◎'});}
   if(modalKind==='note'){const title=document.getElementById('noteTitle').value.trim(),body=document.getElementById('noteBody').value.trim();if(!title||!body)throw Error('Preenche o título e o conteúdo.');state.notes.unshift({id:crypto.randomUUID(),title,body,date:iso(today)});}
   if(modalKind==='event'){const title=document.getElementById('eventTitle').value.trim(),date=document.getElementById('eventDate').value,time=document.getElementById('eventTime').value;if(!title||!date)throw Error('Preenche o nome e a data.');state.events.push({id:crypto.randomUUID(),title,date,time});}
-  saveState();render();closeModal();toast('Guardado com sucesso.');}catch(err){document.getElementById('formError').textContent=err.message||'Não foi possível guardar.';}}
-function applyTheme(theme){document.body.classList.toggle('dark',theme==='dark');state.settings.theme=theme;document.getElementById('themeSetting').value=theme;}
-function initEvents(){document.addEventListener('click',e=>{const nav=e.target.closest('[data-view]');if(nav){navigate(nav.dataset.view);return;}});document.getElementById('addTransactionTop').onclick=()=>openModal('transaction');document.getElementById('addTransactionPage').onclick=()=>openModal('transaction');document.getElementById('addBudgetButton').onclick=()=>openModal('budget');document.getElementById('addGoalButton').onclick=()=>openModal('goal');document.getElementById('addNoteButton').onclick=()=>openModal('note');document.getElementById('addEventButton').onclick=()=>openModal('event');document.getElementById('closeModal').onclick=closeModal;document.getElementById('cancelModal').onclick=closeModal;document.getElementById('modalForm').onsubmit=submitModal;document.getElementById('modalBackdrop').addEventListener('click',e=>{if(e.target.id==='modalBackdrop')closeModal();});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});document.getElementById('transactionFilters').onclick=e=>{const b=e.target.closest('button[data-filter]');if(!b)return;activeFilter=b.dataset.filter;document.querySelectorAll('#transactionFilters button').forEach(x=>x.classList.toggle('selected',x===b));renderTransactions();};document.getElementById('transactionSearch').oninput=renderTransactions;document.getElementById('chartPeriod').onchange=drawChart;document.getElementById('prevMonth').onclick=()=>{calendarDate.setMonth(calendarDate.getMonth()-1);renderCalendar();};document.getElementById('nextMonth').onclick=()=>{calendarDate.setMonth(calendarDate.getMonth()+1);renderCalendar();};document.getElementById('mobileMenu').onclick=()=>document.getElementById('sidebar').classList.toggle('open');document.getElementById('themeToggle').onclick=()=>{applyTheme(state.settings.theme==='dark'?'light':'dark');saveState();};document.getElementById('themeSetting').onchange=e=>applyTheme(e.target.value);document.getElementById('saveSettings').onclick=()=>{state.settings.currency=document.getElementById('currencySetting').value;state.settings.frequency=document.getElementById('adviceFrequency').value;state.settings.language=document.getElementById('languageSetting').value;state.settings.theme=document.getElementById('themeSetting').value;saveState();render();toast('As tuas preferências foram guardadas.');};document.getElementById('resetDemo').onclick=()=>{if(confirm('Repor os dados fictícios originais? Esta acção apaga as alterações feitas neste navegador.')){state=seed();saveState();render();toast('Dados de demonstração repostos.');}};document.getElementById('readFeatured').onclick=()=>toast('Lição: tenta construir uma reserva equivalente a 3–6 meses de despesas essenciais, de forma gradual.');document.getElementById('notificationButton').onclick=()=>toast('Não tens notificações novas.');document.getElementById('profileButton').onclick=()=>navigate('settings');document.getElementById('topProfile').onclick=()=>navigate('settings');}
-async function initSupabase(){if(DEMO_MODE){console.info('Finora: modo de demonstração. Supabase ainda não configurado.');return;}try{const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');supabase=createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});const {data:{session},error}=await supabase.auth.getSession();if(error)throw error;if(session){currentUser=session.user;console.info('Sessão Supabase activa.');}else{console.info('Supabase ligado. O fluxo de autenticação será activado no próximo marco.');}}catch(error){console.error('Falha ao iniciar Supabase:',error);toast('Não foi possível ligar ao Supabase.');}}
+  await saveState();render();closeModal();toast('Guardado e sincronizado.');}catch(err){document.getElementById('formError').textContent=err.message||'Não foi possível guardar.';}}
+function applyTheme(theme){document.body.classList.toggle('dark',theme==='dark');state.settings.theme=theme;localStorage.setItem('finora-theme',theme);const el=document.getElementById('themeSetting');if(el)el.value=theme;}
+function initEvents(){document.addEventListener('click',e=>{const nav=e.target.closest('[data-view]');if(nav){navigate(nav.dataset.view);return;}});document.getElementById('addTransactionTop').onclick=()=>openModal('transaction');document.getElementById('addTransactionPage').onclick=()=>openModal('transaction');document.getElementById('addBudgetButton').onclick=()=>openModal('budget');document.getElementById('addGoalButton').onclick=()=>openModal('goal');document.getElementById('addNoteButton').onclick=()=>openModal('note');document.getElementById('addEventButton').onclick=()=>openModal('event');document.getElementById('closeModal').onclick=closeModal;document.getElementById('cancelModal').onclick=closeModal;document.getElementById('modalForm').onsubmit=submitModal;document.getElementById('modalBackdrop').addEventListener('click',e=>{if(e.target.id==='modalBackdrop')closeModal();});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});document.getElementById('transactionFilters').onclick=e=>{const b=e.target.closest('button[data-filter]');if(!b)return;activeFilter=b.dataset.filter;document.querySelectorAll('#transactionFilters button').forEach(x=>x.classList.toggle('selected',x===b));renderTransactions();};document.getElementById('transactionSearch').oninput=renderTransactions;document.getElementById('chartPeriod').onchange=drawChart;document.getElementById('prevMonth').onclick=()=>{calendarDate.setMonth(calendarDate.getMonth()-1);renderCalendar();};document.getElementById('nextMonth').onclick=()=>{calendarDate.setMonth(calendarDate.getMonth()+1);renderCalendar();};document.getElementById('mobileMenu').onclick=()=>document.getElementById('sidebar').classList.toggle('open');document.getElementById('themeToggle').onclick=()=>{applyTheme(state.settings.theme==='dark'?'light':'dark');void saveState().catch(()=>toast('Não foi possível sincronizar as preferências.'));};document.getElementById('themeSetting').onchange=e=>applyTheme(e.target.value);document.getElementById('saveSettings').onclick=async()=>{state.settings.currency=document.getElementById('currencySetting').value;state.settings.frequency=document.getElementById('adviceFrequency').value;state.settings.language=document.getElementById('languageSetting').value;state.settings.theme=document.getElementById('themeSetting').value;try{await saveState();render();toast('Preferências sincronizadas.');}catch(error){toast('Não foi possível guardar as preferências.');}};document.getElementById('signOutButton').onclick=async()=>{const {error}=await supabase.auth.signOut();if(error)toast('Não foi possível terminar sessão.');};document.getElementById('readFeatured').onclick=()=>toast('Lição: tenta construir uma reserva equivalente a 3–6 meses de despesas essenciais, de forma gradual.');document.getElementById('notificationButton').onclick=()=>toast('Não tens notificações novas.');document.getElementById('profileButton').onclick=()=>navigate('settings');document.getElementById('topProfile').onclick=()=>navigate('settings');}
+
+function setAuthMode(mode){
+ const signup=mode==='signup',reset=mode==='reset',newPassword=mode==='new-password';
+ document.getElementById('authNameWrap').hidden=!signup;
+ document.getElementById('authPasswordWrap').hidden=reset;
+ document.getElementById('authPassword').required=!reset;
+ document.getElementById('authEmail').required=!newPassword;
+ document.getElementById('authPassword').autocomplete=newPassword?'new-password':'current-password';
+ document.getElementById('authPassword').placeholder=newPassword?'Nova palavra-passe (mínimo 8 caracteres)':'Pelo menos 8 caracteres';
+ document.getElementById('authTitle').textContent=signup?'Criar a tua conta.':reset?'Recuperar acesso.':newPassword?'Definir nova palavra-passe.':'Bem-vindo à Finora.';
+ document.getElementById('authIntro').textContent=signup?'Cria a tua conta pessoal para começares a organizar as tuas finanças.':reset?'Indica o teu email para receberes um link de recuperação.':newPassword?'Escolhe uma nova palavra-passe para a tua conta.':'Entra na tua conta para acompanhares as tuas finanças com segurança.';
+ document.getElementById('authSubmit').textContent=signup?'Criar conta':reset?'Enviar link':newPassword?'Guardar palavra-passe':'Entrar';
+ document.getElementById('authToggle').hidden=reset||newPassword;
+ document.getElementById('authToggle').textContent=signup?'Já tenho conta':'Criar uma conta';
+ document.getElementById('forgotPassword').hidden=signup||reset||newPassword;
+ document.getElementById('authError').textContent='';
+ document.getElementById('authForm').dataset.mode=mode;
+}
+function updateAccountUI(user,profile){
+ const name=profile?.display_name||user.user_metadata?.display_name||user.email?.split('@')[0]||'Utilizador';
+ const initials=name.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+ ['sideUserName','settingsUserName'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=name;});
+ ['sideUserEmail','settingsUserEmail'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=user.email||'';});
+ ['sideAvatar','topProfile','settingsAvatar'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=initials||'F';});
+}
+async function loadAdmin(){
+ const nav=document.getElementById('adminNav');
+ const {data:role,error:roleError}=await supabase.from('admin_roles').select('role').eq('user_id',currentUser.id).maybeSingle();
+ const allowed=!roleError&&role?.role==='admin';
+ nav.hidden=!allowed;
+ if(!allowed)return;
+ const {data,error}=await supabase.rpc('finora_admin_overview');
+ if(error){document.getElementById('adminActivity').textContent='Não foi possível carregar os indicadores administrativos.';return;}
+ const stats=[['Contas registadas',data.registered_accounts],['Activos em 30 dias',data.active_accounts_30d],['Movimentos recentes',data.transactions_created_30d],['Objectivos criados',data.goals_created]];
+ document.getElementById('adminStats').innerHTML=stats.map(([label,value])=>`<article class="summary-card"><span class="card-label">${label}</span><div class="metric-value">${Number(value||0).toLocaleString('pt-PT')}</div></article>`).join('');
+ document.getElementById('adminActivity').textContent=`Actividade registada nos últimos 30 dias: ${Number(data.feature_activity_30d||0).toLocaleString('pt-PT')}. Orçamentos criados: ${Number(data.budgets_created||0).toLocaleString('pt-PT')}.`;
+}
+async function activateSession(user){
+ currentUser=user;
+ try{
+  const {data:profile,error}=await supabase.from('profiles').select('*').eq('id',user.id).maybeSingle();
+  if(error)throw error;
+  if(!profile)throw new Error('O perfil da conta ainda não foi criado. Confirma o trigger de criação de perfis no Supabase.');
+  updateAccountUI(user,profile||{display_name:user.user_metadata?.display_name||''});
+  await loadCloudState();
+  await loadAdmin();
+  document.body.classList.add('authenticated');
+  document.getElementById('authScreen').hidden=true;
+ }catch(error){
+  console.error('Finora account load failed:',error);
+  currentUser=null;
+  document.getElementById('authError').textContent='Não foi possível carregar os dados da conta. Actualiza a página ou confirma as políticas RLS.';
+ }
+}
+async function initSupabase(){
+ try{
+  if(!SUPABASE_URL||!SUPABASE_ANON_KEY)throw new Error('Configuração Supabase em falta.');
+  const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');
+  supabase=createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  setAuthMode('login');
+  document.getElementById('authToggle').onclick=()=>setAuthMode(document.getElementById('authForm').dataset.mode==='signup'?'login':'signup');
+  document.getElementById('forgotPassword').onclick=()=>setAuthMode('reset');
+  document.getElementById('authForm').onsubmit=async e=>{
+   e.preventDefault();
+   const mode=e.currentTarget.dataset.mode||'login';
+   const email=document.getElementById('authEmail').value.trim();
+   const password=document.getElementById('authPassword').value;
+   const name=document.getElementById('authName').value.trim();
+   const errorEl=document.getElementById('authError');
+   const submit=document.getElementById('authSubmit');
+   errorEl.textContent='';submit.disabled=true;
+   try{
+    let result;
+    if(mode==='signup'){
+     if(!name)throw new Error('Introduz o teu nome.');
+     result=await supabase.auth.signUp({email,password,options:{data:{display_name:name},emailRedirectTo:location.origin+location.pathname}});
+     if(result.error)throw result.error;
+     if(!result.data.session){errorEl.textContent='Conta criada. Confirma o teu email através do link enviado antes de iniciares sessão.';return;}
+    }else if(mode==='reset'){
+     result=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+     if(result.error)throw result.error;
+     errorEl.textContent='Se existir uma conta para este email, receberás um link de recuperação.';
+     return;
+    }else if(mode==='new-password'){
+     if(password.length<8)throw new Error('A palavra-passe deve ter pelo menos 8 caracteres.');
+     result=await supabase.auth.updateUser({password});
+     if(result.error)throw result.error;
+     await supabase.auth.signOut();
+     setAuthMode('login');
+     errorEl.textContent='Palavra-passe actualizada. Já podes entrar com a nova palavra-passe.';
+     return;
+    }else{
+     result=await supabase.auth.signInWithPassword({email,password});
+     if(result.error)throw result.error;
+    }
+    if(result.data?.session)await activateSession(result.data.session.user);
+   }catch(error){errorEl.textContent=error.message||'Não foi possível autenticar.';}
+   finally{submit.disabled=false;}
+  };
+  const recoveryLink=location.hash.includes('type=recovery')||new URLSearchParams(location.search).get('type')==='recovery';
+  const {data:{session},error}=await supabase.auth.getSession();
+  if(error)throw error;
+  if(session&&recoveryLink){document.body.classList.remove('authenticated');document.getElementById('authScreen').hidden=false;setAuthMode('new-password');}
+  else if(session)await activateSession(session.user);
+  else{document.body.classList.remove('authenticated');document.getElementById('authScreen').hidden=false;}
+  supabase.auth.onAuthStateChange((event,sessionNow)=>{
+   if(event==='SIGNED_OUT'||!sessionNow){
+    currentUser=null;state=loadState();document.body.classList.remove('authenticated');
+    document.getElementById('authScreen').hidden=false;setAuthMode('login');
+   }else if(event==='SIGNED_IN'&&sessionNow.user.id!==currentUser?.id){
+    setTimeout(()=>{if(sessionNow.user.id!==currentUser?.id)activateSession(sessionNow.user);},0);
+   }else if(event==='PASSWORD_RECOVERY'){
+    document.body.classList.remove('authenticated');
+    document.getElementById('authScreen').hidden=false;
+    setAuthMode('new-password');
+   }
+  });
+ }catch(error){
+  console.error('Supabase initialisation failed:',error);
+  document.getElementById('authError').textContent='Não foi possível ligar ao Supabase. Confirma a configuração e tenta novamente.';
+  document.getElementById('authScreen').hidden=false;
+ }
+}
 function initPwa(){if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA worker:',err));}
-initEvents();applyTheme(state.settings.theme);document.getElementById('currencySetting').value=state.settings.currency;document.getElementById('adviceFrequency').value=state.settings.frequency;document.getElementById('languageSetting').value=state.settings.language;render();initSupabase();initPwa();
+initEvents();applyTheme(state.settings.theme);initSupabase();initPwa();

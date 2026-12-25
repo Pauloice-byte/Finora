@@ -6,4 +6,4 @@
  */
 export const SUPABASE_URL = 'https://hkhjhgpblknxttfmkdja.supabase.co';
 export const SUPABASE_ANON_KEY = 'sb_publishable_7JDyN0FZnFUgbRg47rHgaQ_6BSrk5mH';
-export const DEMO_MODE = !(SUPABASE_URL && SUPABASE_ANON_KEY);
+export const DEMO_MODE = false;
