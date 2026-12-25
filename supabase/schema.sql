@@ -221,6 +221,7 @@ create table if not exists public.planner_items (
   status text not null default 'planned' check (status in ('planned','paid','completed','deferred','cancelled')),
   month_start date not null,
   carry_forward boolean not null default false,
+  repeat_frequency text not null default 'once' check (repeat_frequency in ('once','daily','weekly','monthly')),
   linked_transaction_id uuid references public.transactions(id) on delete set null,
   notes text,
   created_at timestamptz not null default now(),
@@ -304,3 +305,8 @@ drop trigger if exists reopen_planner_item_before_transaction_delete on public.t
 create trigger reopen_planner_item_before_transaction_delete
 before delete on public.transactions
 for each row execute procedure public.reopen_planner_item_before_transaction_delete();
+
+-- Routine frequency for personal tasks (idempotent).
+alter table public.planner_items add column if not exists repeat_frequency text not null default 'once';
+alter table public.planner_items drop constraint if exists planner_items_repeat_frequency_check;
+alter table public.planner_items add constraint planner_items_repeat_frequency_check check (repeat_frequency in ('once','daily','weekly','monthly'));

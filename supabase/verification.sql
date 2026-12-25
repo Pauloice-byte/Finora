@@ -26,3 +26,8 @@ union all select 'calendar_events', count(*) from public.calendar_events
 union all select 'planner_items', count(*) from public.planner_items
 union all select 'monthly_plan_settings', count(*) from public.monthly_plan_settings
 order by table_name;
+
+-- 4) Confirm the recurring-task field and allowed values exist.
+select column_name, data_type, column_default
+from information_schema.columns
+where table_schema = 'public' and table_name = 'planner_items' and column_name = 'repeat_frequency';

@@ -98,3 +98,8 @@ drop trigger if exists reopen_planner_item_before_transaction_delete on public.t
 create trigger reopen_planner_item_before_transaction_delete
 before delete on public.transactions
 for each row execute procedure public.reopen_planner_item_before_transaction_delete();
+
+-- Recurrence setting for personal routine tasks. Existing tasks remain one-off.
+alter table public.planner_items add column if not exists repeat_frequency text not null default 'once';
+alter table public.planner_items drop constraint if exists planner_items_repeat_frequency_check;
+alter table public.planner_items add constraint planner_items_repeat_frequency_check check (repeat_frequency in ('once','daily','weekly','monthly'));

@@ -12,7 +12,7 @@ Finora is a responsive personal-finance and life-planning PWA. This build includ
 
 ## Database
 
-The `supabase/schema.sql` file creates the complete database for a fresh installation. For your existing installation, run `supabase/monthly_planner_migration.sql` in Supabase → SQL Editor before deploying this upgrade. The migration only adds the monthly planner tables, policies, indexes and ownership safeguards; it does not drop or rewrite existing records. The complete schema is designed to be re-runnable.
+The `supabase/schema.sql` file creates the complete database for a fresh installation. For your existing installation, run `supabase/monthly_planner_migration.sql` in Supabase → SQL Editor before deploying this upgrade. The migration adds the monthly planner tables, policies, indexes, ownership safeguards and task recurrence setting; it does not drop or rewrite existing records. The complete schema is designed to be re-runnable.
 
 Tables used by the app:
 - `profiles`
@@ -23,7 +23,7 @@ Tables used by the app:
 - `calendar_events`
 - `admin_roles`
 - `usage_events` (reserved for minimal feature telemetry)
-- `planner_items` (monthly expenses, tasks, deadlines, priorities and carry-forward)
+- `planner_items` (monthly expenses, life tasks, deadlines, priorities, carry-forward and daily/weekly/monthly recurrence)
 - `monthly_plan_settings` (optional monthly spending limit)
 
 Every financial record is scoped to the authenticated user's UUID. The browser never receives the service-role key. The app does not import the old demo/localStorage data into a user's account.
@@ -63,7 +63,7 @@ Open `http://localhost:8000`.
 - Old browser demo data is deliberately not migrated or copied into cloud accounts.
 - Password reset uses the redirect URL configured in Supabase Auth.
 - Currency selection changes display and the currency used for new records; this build does not perform exchange-rate conversion.
-- The monthly planning workspace supports planned expenses, actual payment checklists, task checklists, urgency levels, deadlines, editing, deletion and carrying unfinished items into the next month. Marking an expense as paid creates its actual expense transaction; reopening it removes that linked transaction. Transaction records can also be edited and deleted. The app calculates the expected remaining amount (recorded income minus planned expenses) separately from the current-month net cash movement (recorded income minus actual expenses). Totals only combine records in the selected primary currency; automatic foreign-exchange conversion is not included. Export, account deletion, company workspaces, push notifications and AI advice integration are not yet included.
+- The monthly planning workspace has a dedicated income ledger (salary, debt received, bonuses, extra income and custom sources), an expense list, a user-defined spending limit, actual payment checklists, urgency levels, deadlines, editing, deletion and carrying unfinished expenses into the next month. The former Notes navigation is now a personal Tasks & Routine area; existing notes are preserved in Supabase and are not deleted by this update. One-off tasks and daily, weekly or monthly recurring routines can be managed there; completing a recurring task automatically creates its next occurrence. Marking an expense as paid creates its actual expense transaction; reopening it removes that linked transaction. Transaction records can also be edited and deleted. The app calculates the expected remaining amount (recorded income minus planned expenses) separately from the current-month net cash movement (recorded income minus actual expenses). Totals only combine records in the selected primary currency; automatic foreign-exchange conversion is not included. Export, account deletion, company workspaces, push notifications and AI advice integration are not yet included.
 
 ## Verification still required before production
 
@@ -73,6 +73,6 @@ This ZIP can be syntax-checked locally, but it has not been authenticated agains
 3. Create one transaction, budget, savings goal, note and calendar event; refresh and verify they remain.
 4. Register a second account and confirm it cannot see the first account's data.
 5. Promote the admin account and confirm it sees aggregate counts only.
-6. Run the updated `supabase/schema.sql` before using the monthly planner; then create a planned expense and a task, test urgency/deadlines, mark an expense paid, and confirm one linked transaction is created. Reopen it and confirm the linked transaction is removed.
+6. Run `supabase/monthly_planner_migration.sql` on an existing installation before using the updated planner (or the complete `supabase/schema.sql` for a fresh installation); then add a salary, a bonus and a custom income source, create a planned expense and a personal task, test urgency/deadlines and recurring tasks, mark an expense paid, and confirm one linked transaction is created. Reopen it and confirm the linked transaction is removed.
 7. Test carrying an unfinished item into the next month, editing/deleting a planner item and editing/deleting a transaction.
 8. Test mobile layout and PWA installation on the target devices.

@@ -60,3 +60,84 @@ body.dark .monthly-plan-promo{background:#26392e;border-color:#3d5545}body.dark 
 .overdue-tag{font-size:8px;padding:3px 7px;border-radius:20px;background:#fbe8e5;color:#a94337}body.dark .overdue-tag{background:#57322e;color:#ffb8ad}
 
 .carry-tag{font-size:8px;padding:3px 7px;border-radius:20px;background:#eaf0f8;color:#58708e}body.dark .carry-tag{background:#303e51;color:#b8cbe2}
+
+/* Finora planner refinement — financial overview, clean ledgers and life tasks */
+.planner-summary-grid-main{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:16px}
+.planner-summary-grid-main .planner-summary{padding:20px 21px;min-height:126px;display:flex;flex-direction:column;justify-content:space-between;border-radius:15px;box-shadow:0 5px 18px rgba(27,47,37,.035)}
+.planner-summary-grid-main .planner-summary span{font-size:11px;font-weight:700;letter-spacing:.1px;color:#68766d}
+.planner-summary-grid-main .planner-summary strong{font-size:clamp(20px,2.15vw,27px);margin:13px 0 7px;letter-spacing:-.9px;white-space:nowrap}
+.planner-summary-grid-main .planner-summary small{font-size:10px;line-height:1.45;color:#8a968e}
+.planner-summary-grid-main .metric-income{border-top:3px solid #4d9672}
+.planner-summary-grid-main .metric-income strong{color:#28745b}
+.planner-summary-grid-main .metric-available{background:#244b39;border-color:#244b39;box-shadow:0 8px 24px rgba(36,75,57,.15)}
+.planner-summary-grid-main .metric-available span,.planner-summary-grid-main .metric-available small{color:#d0e2d5}
+.planner-summary-grid-main .metric-available strong{color:#fff;font-size:clamp(22px,2.35vw,29px)}
+.planner-summary-grid-main .metric-projection{background:#f1f5ef;border-color:#e1e9df}
+.planner-summary-grid-main .metric-projection strong{color:#345b43}
+.planner-budget-panel{margin-bottom:12px;padding:20px 22px}
+.planner-budget-top h2{font-size:15px}.planner-budget-top p{font-size:11px}
+.planner-limit-control label{font-size:10px;font-weight:600}.planner-limit-control input{width:175px;font-size:12px;padding:10px 11px}.planner-limit-control .secondary-button{min-height:38px;font-size:10px}
+.planner-progress{height:10px;margin-top:17px}
+.planner-month-summary{padding:13px 16px;margin:0 0 16px;border:1px solid #dce9df;border-radius:10px;background:#f2f7f2;color:#365e43;font-size:12px;font-weight:600}
+.planner-month-summary.warning-text{background:#fff4ed;border-color:#f1ddd1;color:#a34d39}
+.planner-list-panel{padding:22px 23px;margin-bottom:15px;border-radius:16px}
+.planner-section-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:17px}
+.planner-section-heading h2{font:800 17px 'Manrope',sans-serif;letter-spacing:-.35px;margin:3px 0 4px}
+.planner-section-heading p:not(.eyebrow){font-size:10px;color:var(--muted);margin:0;line-height:1.5}
+.planner-section-heading .eyebrow{font-size:8px;margin:0;color:#73917a}
+.planner-heading-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.planner-heading-actions .primary-button{min-height:38px;padding:0 14px;font-size:10px;white-space:nowrap}
+.planner-count{font-size:9px;padding:7px 10px;background:#f2f5f1;color:#65736a;border-radius:7px}
+.income-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+.income-row{display:flex;align-items:center;gap:12px;min-width:0;padding:12px 2px;border-top:1px solid var(--line)}
+.income-row-icon{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:#eaf4ed;color:#39805b;font-size:17px;flex-shrink:0}
+.income-row-main{min-width:0;flex:1}.income-row-main strong{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.income-row-main small{display:block;margin-top:4px;color:var(--muted);font-size:9px}
+.income-row-value{font:700 12px 'Manrope',sans-serif;color:#39805b;white-space:nowrap}
+.expense-list-head{display:grid;grid-template-columns:28px minmax(170px,1.8fr) 82px 78px 110px 115px 88px;align-items:center;gap:12px;padding:0 10px 9px;color:#98a39b;font-size:8px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;border-bottom:1px solid var(--line)}
+.planner-expense-list{overflow-x:auto;overscroll-behavior-x:contain}
+.planner-expense-list .planner-row{display:grid;grid-template-columns:28px minmax(170px,1.8fr) 82px 78px 110px 115px 88px;align-items:center;gap:12px;min-width:790px;padding:13px 10px;border-bottom:1px solid #edf0ec}
+.planner-expense-list .planner-row:last-child{border-bottom:0}
+.planner-expense-list .planner-check{width:22px;height:22px}
+.planner-expense-list .expense-name{min-width:0}.planner-expense-list .expense-name strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;font-weight:700}.planner-expense-list .expense-name small{display:block;margin-top:3px;color:var(--muted);font-size:9px;white-space:nowrap}
+.expense-date{font-size:10px;color:#69766e;white-space:nowrap}
+.planner-expense-list .priority{font-size:8px;width:max-content;white-space:nowrap}
+.expense-status{font-size:8px;padding:5px 8px;border-radius:6px;white-space:nowrap;width:max-content}
+.planner-expense-list .planner-row-amount{text-align:right;white-space:nowrap}.planner-expense-list .planner-row-amount strong{font:700 11px 'Manrope',sans-serif}
+.planner-expense-list .planner-row-actions{justify-content:flex-end;gap:2px}
+.planner-expense-list .planner-row-actions button{width:26px;height:27px;font-size:14px;border:1px solid transparent}
+.planner-expense-list .planner-row-actions button:hover{border-color:var(--line);background:var(--surface-soft)}
+.planner-collapsible{margin-top:17px;padding:18px;background:#f7f9f6;border:1px solid #e5ebe4;border-radius:12px}
+.planner-collapsible[hidden]{display:none}
+.planner-form{grid-template-columns:1.5fr 1fr 1fr 1fr 1fr;gap:12px}
+.planner-form .form-field{margin:0;min-width:0}.planner-form label{display:block;font-size:9px;font-weight:700;color:#64736a;margin-bottom:6px}
+.planner-form input,.planner-form select{width:100%;min-width:0;min-height:39px;padding:9px 11px;border:1px solid #dfe6de;border-radius:8px;background:#fff;color:#24342a;font-size:10px}
+.planner-form .planner-title-field{grid-column:span 1}.planner-form .planner-notes-field{grid-column:span 2}
+.planner-submit{display:flex;align-items:end;gap:8px}.planner-submit button{min-height:39px;padding:0 13px;font-size:9px;white-space:nowrap}
+.income-form{grid-template-columns:1fr 1.5fr 1fr 1fr auto}
+.income-form .planner-submit{grid-column:auto}.income-form .planner-submit button{width:auto}
+.planner-payment-panel{grid-template-columns:1.5fr 1fr 1fr auto;padding:17px;margin-top:15px;border-radius:12px}
+.planner-payment-panel label{font-size:9px;font-weight:700}.planner-payment-panel input{min-height:39px;padding:9px 11px;font-size:11px}
+.planner-footnote{font-size:9px;line-height:1.7;margin:13px 2px}
+.life-task-toolbar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 22px;background:linear-gradient(110deg,#eef4ed,#f8f9f6);border:1px solid #e1e9e0;border-radius:15px;margin-bottom:15px}
+.life-task-toolbar h2{font:800 16px 'Manrope',sans-serif;margin:0 0 5px}.life-task-toolbar p{font-size:10px;color:#718078;line-height:1.55;margin:0;max-width:600px}
+.life-task-toolbar .primary-button{white-space:nowrap;min-height:39px}
+.life-task-filters{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px;background:transparent}
+.life-task-filters button{font-size:9px;padding:8px 12px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--muted)}
+.life-task-filters button.selected{background:#e9f2eb;color:#286348;border-color:#d4e4d7;font-weight:700}
+.life-task-panel{padding-bottom:10px}.task-list-head{grid-template-columns:28px minmax(170px,1.8fr) 90px 80px 110px 88px}
+.life-task-row{grid-template-columns:28px minmax(170px,1.8fr) 90px 80px 110px 88px!important;min-width:680px!important}
+.life-task-row .planner-row-actions{justify-content:flex-end}.life-task-form-panel{margin-top:15px;padding:21px}.life-task-form{grid-template-columns:1.7fr 1fr 1fr 1fr 1.2fr auto}
+.life-task-form .planner-notes-field{grid-column:auto}.life-task-form .planner-submit{grid-column:auto}
+body.dark .planner-summary-grid-main .planner-summary{background:var(--surface);border-color:var(--line)}
+body.dark .planner-summary-grid-main .metric-available{background:#244b39;border-color:#244b39}
+body.dark .planner-summary-grid-main .metric-projection{background:#293b30;border-color:#3d5545}
+body.dark .planner-month-summary{background:#25392b;border-color:#3b5742;color:#d4e8d6}
+body.dark .planner-month-summary.warning-text{background:#482f2a;border-color:#69443a;color:#ffd0c2}
+body.dark .planner-collapsible{background:#202b24;border-color:#39483d}
+body.dark .planner-form input,body.dark .planner-form select{background:#18231c;border-color:#405046;color:#e7eee8}
+body.dark .life-task-toolbar{background:#26392e;border-color:#3d5545}
+body.dark .life-task-toolbar p{color:#c0cec2}
+body.dark .life-task-filters button.selected{background:#294535;color:#c9e5d0;border-color:#45624c}
+body.dark .income-row-icon{background:#294535;color:#bfe2ca}
+@media(max-width:1050px){.planner-summary-grid-main{grid-template-columns:repeat(2,minmax(0,1fr))}.planner-form{grid-template-columns:repeat(3,minmax(0,1fr))}.income-form{grid-template-columns:repeat(2,minmax(0,1fr))}.life-task-form{grid-template-columns:repeat(2,minmax(0,1fr))}.life-task-form .planner-notes-field{grid-column:span 1}}
+@media(max-width:700px){.planner-summary-grid-main{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.planner-summary-grid-main .planner-summary{min-height:112px;padding:14px 13px}.planner-summary-grid-main .planner-summary span{font-size:9px}.planner-summary-grid-main .planner-summary strong{font-size:17px;white-space:normal;overflow-wrap:anywhere;margin:10px 0 5px}.planner-summary-grid-main .planner-summary small{font-size:8px}.planner-budget-panel{padding:16px}.planner-limit-control{display:grid;grid-template-columns:1fr auto;width:100%;align-items:end}.planner-limit-control label{grid-column:1/-1}.planner-limit-control input{width:100%}.planner-limit-control .secondary-button{white-space:nowrap}.planner-section-heading{align-items:flex-start;flex-direction:column}.planner-heading-actions{width:100%;justify-content:space-between}.planner-heading-actions .primary-button{flex:1;justify-content:center}.income-list{grid-template-columns:1fr}.planner-list-panel{padding:16px 13px}.expense-list-head{display:none}.planner-expense-list .planner-row{min-width:760px;padding:12px 8px}.planner-form,.income-form,.life-task-form{grid-template-columns:1fr 1fr}.planner-form .planner-title-field,.planner-form .planner-notes-field,.life-task-form .planner-notes-field{grid-column:1/-1}.planner-submit{grid-column:1/-1}.planner-submit button{flex:1;justify-content:center}.life-task-toolbar{align-items:flex-start;flex-direction:column;padding:17px}.life-task-toolbar .primary-button{width:100%;justify-content:center}.life-task-filters{overflow-x:auto;flex-wrap:nowrap;padding-bottom:5px}.life-task-filters button{white-space:nowrap}.life-task-row{min-width:650px!important}.planner-payment-panel{grid-template-columns:1fr}.planner-payment-panel .modal-actions{grid-column:auto}.planner-month-summary{font-size:10px}}
