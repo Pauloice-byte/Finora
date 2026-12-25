@@ -31,3 +31,16 @@ order by table_name;
 select column_name, data_type, column_default
 from information_schema.columns
 where table_schema = 'public' and table_name = 'planner_items' and column_name = 'repeat_frequency';
+
+-- Finora daily-life tools
+select table_name
+from information_schema.tables
+where table_schema='public'
+  and table_name in ('shopping_lists','shopping_items','alarms','shared_groups','shared_group_members','shared_tasks','shared_task_comments')
+order by table_name;
+
+select table_name, column_name
+from information_schema.columns
+where table_schema='public'
+  and table_name in ('shopping_lists','shopping_items','alarms','shared_groups','shared_group_members','shared_tasks','shared_task_comments')
+order by table_name, ordinal_position;

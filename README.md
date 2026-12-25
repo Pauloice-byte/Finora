@@ -76,3 +76,28 @@ This ZIP can be syntax-checked locally, but it has not been authenticated agains
 6. Run `supabase/monthly_planner_migration.sql` on an existing installation before using the updated planner (or the complete `supabase/schema.sql` for a fresh installation); then add a salary, a bonus and a custom income source, create a planned expense and a personal task, test urgency/deadlines and recurring tasks, mark an expense paid, and confirm one linked transaction is created. Reopen it and confirm the linked transaction is removed.
 7. Test carrying an unfinished item into the next month, editing/deleting a planner item and editing/deleting a transaction.
 8. Test mobile layout and PWA installation on the target devices.
+
+
+## Daily-life workspace (new)
+
+This upgrade adds a personal daily workspace alongside the finance features:
+
+- **O meu dia:** today's tasks from the personal task planner plus today's calendar events. Completing a recurring task creates its next occurrence.
+- **Lista de compras:** an active shopping list with a budget, quantities, estimated prices, purchased checkboxes, running totals and an over-budget confirmation.
+- **Espaços partilhados:** create a group, share its invite code, assign tasks to members, mark tasks done and comment. Task, comment and membership changes use Supabase Realtime when enabled.
+- **Notas:** private personal notes using the existing notes table, preserving any notes already saved in the account.
+- **Ferramentas:** calculator, timer, stopwatch and routine alarms.
+
+### Required database migration for this upgrade
+
+After deploying the files, open **Supabase → SQL Editor**, create a new query, paste the complete contents of `supabase/life_tools_migration.sql`, and run it. This creates the new private tables, row-level security policies and the secure invite-code join function. Personal notes continue using the existing private `notes` table, so existing note records are preserved. It does not delete or modify existing transactions, budgets, goals, notes, calendar events or planner items.
+
+For shared-space live updates, the migration also attempts to add the shared task, comment and membership tables to the `supabase_realtime` publication. If the project does not have Realtime enabled, members can still refresh the space to load changes.
+
+### Alarm limitation
+
+The alarm feature is an in-app reminder. It can display a browser notification and play a short sound while Finora is open and the browser is running. Browsers and mobile operating systems can suspend a PWA in the background or when it is closed, so these alarms are **not a replacement for the phone's native alarm clock**. Reliable closed-app alarms require native Android/iOS scheduling or a push-notification service and a separate mobile implementation.
+
+### Shopping list calculation
+
+The running estimate is quantity × estimated unit price. The app warns and asks for confirmation if a new item would take the list above its budget; the user can still override the warning because estimated prices may change in the shop.
