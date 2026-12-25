@@ -1,7 +1,7 @@
 {
-  "name": "Finora — Finanças com clareza",
+  "name": "Finora — O teu dia, as tuas finanças",
   "short_name": "Finora",
-  "description": "Organiza o teu dinheiro e constrói o teu futuro.",
+  "description": "Organiza o teu dia, as tuas tarefas e o teu dinheiro.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

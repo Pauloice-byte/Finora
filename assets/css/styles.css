@@ -151,3 +151,5 @@ body.dark .income-row-icon{background:#294535;color:#bfe2ca}
 .budget-explainer{margin:14px 2px 20px;color:var(--muted);font-size:13px;line-height:1.6;max-width:900px}
 
 .life-task-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+.shopping-finish-row{display:flex;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid var(--line);margin-top:16px;padding-top:14px}.shopping-finish-row p{font-size:12px;color:var(--muted);margin:0}.notification-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.notification-actions .secondary-button{padding:8px 12px;font-size:12px}@media(max-width:650px){.shopping-finish-row{align-items:stretch;flex-direction:column}.alarm-form{grid-template-columns:1fr 1fr}.alarm-form input:nth-child(2){grid-column:span 2}.alarm-form button{grid-column:span 2}}

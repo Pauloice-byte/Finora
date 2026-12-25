@@ -1,0 +1,19 @@
+{
+  "name": "finora-life-workspace",
+  "version": "0.4.0",
+  "private": true,
+  "description": "Finora PWA and Capacitor native notification shell",
+  "scripts": {
+    "cap:prepare": "node scripts/prepare-capacitor.mjs",
+    "cap:sync:android": "npm run cap:prepare && cap sync android",
+    "cap:open:android": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3",
+    "@capacitor/local-notifications": "^7.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}
